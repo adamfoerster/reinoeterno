@@ -1,0 +1,75 @@
+{
+  "vault": "C:/Users/Adam/projects/Life Vault",
+  "assetsDir": "90. Assets/reinoeterno.online",
+  "apps": {
+    "meshsync": {
+      "repo": "C:/Users/Adam/projects/meshsync",
+      "note": "MeshSync - Downloads.md",
+      "installers": {
+        "windows": {
+          "label": "Windows",
+          "globs": [
+            "desktopApp/build/compose/binaries/main/msi/MeshSync-*.msi"
+          ]
+        },
+        "macos": {
+          "label": "macOS",
+          "globs": [
+            "desktopApp/build/compose/binaries/main/dmg/MeshSync-*.dmg"
+          ]
+        }
+      },
+      "stores": [
+        "android"
+      ]
+    },
+    "mdbible": {
+      "repo": "C:/Users/Adam/projects/MdBible",
+      "note": "MdBible - Downloads.md",
+      "installerMajorOffset": 1,
+      "installers": {
+        "windows": {
+          "label": "Windows",
+          "globs": [
+            "composeApp/build/compose/binaries/main/msi/MdBible-*.msi",
+            "composeApp/build/compose/binaries/main/exe/MdBible-*.exe"
+          ]
+        },
+        "macos": {
+          "label": "macOS",
+          "globs": [
+            "composeApp/build/compose/binaries/main/dmg/MdBible-*.dmg"
+          ]
+        }
+      },
+      "stores": [
+        "android"
+      ]
+    },
+    "kidshabits": {
+      "repo": "C:/Users/Adam/projects/kidshabits",
+      "note": "KidsHabits - Downloads.md",
+      "installers": {},
+      "stores": [
+        "android"
+      ]
+    },
+    "promised-land": {
+      "repo": "C:/Users/Adam/projects/promised-land",
+      "note": "Promised Land - Downloads.md",
+      "installers": {
+        "windows": {
+          "label": "Windows",
+          "globs": [
+            "desktopApp/build/compose/binaries/main/msi/PromisedLand-*.msi",
+            "desktopApp/build/compose/binaries/main/exe/PromisedLand-*.exe"
+          ]
+        }
+      },
+      "stores": [
+        "android",
+        "web"
+      ]
+    }
+  }
+}
