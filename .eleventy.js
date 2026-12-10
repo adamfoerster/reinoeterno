@@ -703,6 +703,32 @@ ${d.duration ? `      <itunes:duration>${xmlEsc(d.duration)}</itunes:duration>\n
       console.log(`[audiobooks] feed: ${p.url}feed.xml`);
     }
   });
+  // Cada nota de downloads com `platforms:` (plataforma → versão) gera
+  // <app>-version.txt ao lado dela, uma linha "plataforma=versão" por
+  // plataforma — para os apps e scripts consultarem a versão mais recente
+  // sem ler HTML. O nome vem do app (`downloadsOf`), slugificado como as urls:
+  // MeshSync → /90._assets/reinoeterno.online/meshsync-version.txt.
+  let versionFilePages = [];
+  eleventyConfig.addCollection("versionFiles", api => {
+    versionFilePages = api.getAll().filter(p =>
+      p.data.published && p.data.downloadsOf && p.data.platforms &&
+      typeof p.data.platforms === "object"
+    );
+    return versionFilePages;
+  });
+
+  eleventyConfig.on("eleventy.after", () => {
+    for (const p of versionFilePages) {
+      const lines = Object.entries(p.data.platforms)
+        .map(([platform, version]) => `${String(platform).trim().toLowerCase()}=${String(version).trim()}`);
+      const dir = path.posix.dirname(p.url.replace(/\/$/, ""));
+      const filePath = path.join(distFolder, dir.replace(/^\//, ""), `${slugify(p.data.downloadsOf)}-version.txt`);
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      fs.writeFileSync(filePath, lines.join("\n") + "\n");
+      console.log(`[versions] ${path.relative(distFolder, filePath)}: ${lines.join(", ")}`);
+    }
+  });
+
   // eleventyConfig.addPlugin(pageAssetsPlugin, {
   //   mode: "parse",
   //   postsMatching: "src/posts/*/*.md",

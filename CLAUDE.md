@@ -98,4 +98,5 @@ Bible chapter notes write each verse as `###### n` followed by the verse text, s
 | `author`, `translator` | Card byline; `translator` marks the entry as a translation |
 | `appUrl`, `appIcon`, `appDesc` | Home page "Apps" row (combined with the `app` tag) |
 | `downloadsOf`, `version`, `downloadsHub` | Downloads note of an app (by its title), its current version, and the downloads hub page |
+| `platforms` | On a downloads note, a map platform → version (quote the versions); the `eleventy.after` hook writes it as `<app-slug>-version.txt`, one `platform=version` line each, next to the note in `dist/` |
 | `refs`, `when`, `where`, `refutes`, `source` | Metadata lines rendered above the article body, wikilinks resolved |
