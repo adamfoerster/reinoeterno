@@ -4,6 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {%- if noindex %}
+  <meta name="robots" content="noindex, nofollow" />
+  {%- endif %}
   <title>
     {{ title + " - Reino Eterno Online" if title else "Reino Eterno Online" }}
   </title>

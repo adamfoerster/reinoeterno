@@ -4,6 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {%- if noindex %}
+  <meta name="robots" content="noindex, nofollow" />
+  {%- endif %}
   <title>
     {{ title + " - Reino Eterno Online" if title else "Reino Eterno Online" }}
   </title>
@@ -27,6 +30,10 @@
       <nav class="nav-links">
         <a href="/#publicacoes">Publicações</a><span class="nav-sep">/</span>
         <a href="/#apps">Apps</a>
+        {%- set downloadsHub = collections.tagMap.downloads | findBy("downloadsHub", true) -%}
+        {%- if downloadsHub -%}<span class="nav-sep">/</span>
+        <a href="{{ downloadsHub.url }}">Downloads</a>
+        {%- endif %}
       </nav>
     </div>
   </header>
@@ -86,15 +93,24 @@
         </div>
         <div class="pubapps__body pubapps__body--apps">
           {%- for app in collections.tagMap.app | sortByTitle -%}
-          <a href="{{ app.url }}" class="app-row">
-            <div class="app-icon{% if app.data.appIcon %} app-icon--img{% endif %}"{% if app.data.appIcon %} style="background-image:url('{{ app.data.appIcon }}')"{% endif %}></div>
-            <div class="app-row__text">
-              <div class="app-row__name">{{ app.data.title or app.fileSlug }}</div>
-              <div class="app-row__desc">{{ app.data.appDesc }}</div>
-            </div>
-            <span class="app-row__arrow">→</span>
-          </a>
+          {%- set appDownloads = collections.tagMap.downloads | findBy("downloadsOf", app.data.title) -%}
+          <div class="app-row">
+            <a href="{{ app.url }}" class="app-row__main">
+              <div class="app-icon{% if app.data.appIcon %} app-icon--img{% endif %}"{% if app.data.appIcon %} style="background-image:url('{{ app.data.appIcon }}')"{% endif %}></div>
+              <div class="app-row__text">
+                <div class="app-row__name">{{ app.data.title or app.fileSlug }}</div>
+                <div class="app-row__desc">{{ app.data.appDesc }}</div>
+              </div>
+              <span class="app-row__arrow">→</span>
+            </a>
+            {%- if appDownloads %}
+            <a href="{{ appDownloads.url }}" class="app-row__dl" title="Downloads e novidades do {{ app.data.title }}">Downloads{% if appDownloads.data.version %} · v{{ appDownloads.data.version }}{% endif %}</a>
+            {%- endif %}
+          </div>
           {%- endfor -%}
+          {%- if downloadsHub %}
+          <a href="{{ downloadsHub.url }}" class="apps-downloads">Todos os downloads e novidades →</a>
+          {%- endif %}
         </div>
       </div>
 
@@ -121,7 +137,31 @@
       safe }}<br />
       {%- endif -%} {%- if source -%} ✍🏻 {{ source | markdown_inline | safe }}<br />
       {%- endif -%} {%- if tags -%} 🔖 {{ tags | linkify_tags | safe }}<br />
-      {%- endif -%}{{ content | safe }}
+      {%- endif -%}
+      {%- if tags and "app" in tags -%}
+      {%- set appDownloads = collections.tagMap.downloads | findBy("downloadsOf", title) -%}
+      {%- if appDownloads %}
+      <p class="app-cta"><a href="{{ appDownloads.url }}" class="cta-btn cta-btn--solid">Downloads e novidades →</a>{% if appDownloads.data.version %}<span class="app-cta__version">Versão {{ appDownloads.data.version }}</span>{% endif %}</p>
+      {%- endif -%}
+      {%- endif -%}
+      {{ content | safe }}
+      {%- if downloadsHub and page.url == downloadsHub.url %}
+      <div class="downloads-hub">
+        {%- for app in collections.tagMap.app | sortByTitle -%}
+        {%- set appDownloads = collections.tagMap.downloads | findBy("downloadsOf", app.data.title) -%}
+        {%- if appDownloads %}
+        <a href="{{ appDownloads.url }}" class="app-row__main downloads-hub__row">
+          <div class="app-icon{% if app.data.appIcon %} app-icon--img{% endif %}"{% if app.data.appIcon %} style="background-image:url('{{ app.data.appIcon }}')"{% endif %}></div>
+          <div class="app-row__text">
+            <div class="app-row__name">{{ app.data.title }}</div>
+            <div class="app-row__desc">{% if appDownloads.data.version %}Versão {{ appDownloads.data.version }} · {% endif %}downloads e novidades</div>
+          </div>
+          <span class="app-row__arrow">→</span>
+        </a>
+        {%- endif -%}
+        {%- endfor %}
+      </div>
+      {%- endif %}
       <div class="article-footer">
         {{ "👨‍💼 " + author if author}}<br />{{ copyright if copyright }}
       </div>
@@ -152,6 +192,30 @@
       © 2026 Reino Eterno
     </div>
   </footer>
+  {%- if tags and "app" in tags %}
+  <dialog class="lightbox" aria-label="Imagem ampliada">
+    <form method="dialog"><button class="lightbox__close" aria-label="Fechar">×</button></form>
+    <img alt="" />
+    <p class="lightbox__caption"></p>
+  </dialog>
+  <script>
+    // Galeria dos apps: clicar numa foto abre ela grande; Esc, × ou um clique fora fecham.
+    (function () {
+      var box = document.querySelector(".lightbox");
+      if (!box || !box.showModal || !document.querySelector(".app-gallery img")) return;
+      var img = box.querySelector("img"), cap = box.querySelector(".lightbox__caption");
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (t.matches && t.matches(".app-gallery img")) {
+          img.src = t.currentSrc || t.src; img.alt = t.alt; cap.textContent = t.alt;
+          box.showModal();
+        } else if (t === box) {
+          box.close();
+        }
+      });
+    })();
+  </script>
+  {%- endif %}
 </body>
 
 </html>

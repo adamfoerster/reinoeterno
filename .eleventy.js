@@ -11,7 +11,7 @@ const obsidianVault = "../obsidian/";
 const distFolder = "./dist";
 
 function slugify(str) {
-  return slugifyLib(str, {
+  return slugifyLib(str.normalize("NFC"), {
     replacement: "_",           // substitui espaço por underline
     lower: true,                // tudo minúsculo
     locale: "pt",               // normaliza acentos
@@ -57,6 +57,16 @@ function parseTagsList() {
 }
 
 module.exports = async function (eleventyConfig) {
+  // O vault pode chegar em NFD (macOS/APFS, sync entre máquinas). Normaliza
+  // todo texto gerado para NFC, para o dist/ ser idêntico em qualquer sistema.
+  eleventyConfig.addTransform("nfc", function (content) {
+    const out = this.page.outputPath;
+    if (typeof content === "string" && typeof out === "string" && /\.(html|xml)$/i.test(out)) {
+      return content.normalize("NFC");
+    }
+    return content;
+  });
+
   // Strip Obsidian Templater syntax (<% %>) from frontmatter before Eleventy parses it,
   // so files like template notes don't cause invalid date/field errors.
   eleventyConfig.setFrontMatterParsingOptions({
@@ -106,6 +116,7 @@ module.exports = async function (eleventyConfig) {
   }
 
   const imageExtRegex = /\.(png|jpe?g|gif|svg|webp)$/i;
+  const videoExtRegex = /\.(mp4|webm|mov|m4v)$/i;
   // Qualquer outra extensão, menos .md (embed de nota), é anexo baixável.
   const attachmentExtRegex = /\.(?!md$)[a-z0-9]+$/i;
   const wikiLinkRegex = /\[\[([^|\]]+)(?:\|([^\]]+))?\]\]/g;
@@ -320,6 +331,21 @@ module.exports = async function (eleventyConfig) {
       const wholeMatch = match[0];
       const filenameRaw = match[1].trim();
       const altRaw = match[2] ? match[2].trim() : "";
+
+      // Vídeo (![[promos/Promo.mp4|legenda]]): vira player, como no Obsidian.
+      // Mesma regra dos anexos: só copia para dist/ se a nota for publicada.
+      if (videoExtRegex.test(filenameRaw)) {
+        if (!silent) {
+          const published = state.env && state.env.published;
+          const src = published ? copyVaultImage(filenameRaw) : slugifyKeep(filenameRaw);
+          const label = md.utils.escapeHtml(altRaw || path.basename(filenameRaw));
+          // "#t=0.1" faz o Safari do iOS mostrar o primeiro quadro como capa.
+          const token = state.push("html_inline", "", 0);
+          token.content = `<video controls playsinline preload="metadata" src="${md.utils.escapeHtml(encodeURI(src))}#t=0.1" title="${label}" aria-label="${label}"></video>`;
+        }
+        state.pos += wholeMatch.length;
+        return true;
+      }
 
       // Anexo que não é imagem nem nota (![[90. Assets/bible-NAA.zip|NAA]]):
       // vira link de download. Só copia o arquivo para dist/ se a nota for
@@ -602,6 +628,81 @@ module.exports = async function (eleventyConfig) {
   eleventyConfig.ignores.add("../obsidian/**/*.sync-conflict-*");
 
   eleventyConfig.addPassthroughCopy("assets");
+
+  // ---- Audiolivros / podcast ----
+  // Notas publicadas com `audio:` no frontmatter ganham o arquivo de áudio (e a
+  // capa) copiados para dist/audiobooks/ e um feed RSS de podcast em
+  // <url da nota>feed.xml. As páginas não entram em nenhuma listagem: basta não
+  // ter tags nem `chapter-of`.
+  const SITE_URL = "https://reinoeterno.online";
+  let audiobookPages = [];
+  eleventyConfig.addCollection("audiobooks", api => {
+    audiobookPages = api.getAll().filter(p => p.data.published && p.data.audio);
+    return audiobookPages;
+  });
+
+  const xmlEsc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
+
+  // Copia só se faltar ou mudou de tamanho: o MP3 tem centenas de MB.
+  function copyIfChanged(src, dest) {
+    const s = fs.statSync(src);
+    if (fs.existsSync(dest) && fs.statSync(dest).size === s.size) return;
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(src, dest);
+    console.log(`[eleventy] copied audiobook file: ${path.basename(dest)}`);
+  }
+
+  eleventyConfig.on("eleventy.after", () => {
+    for (const p of audiobookPages) {
+      const d = p.data;
+      const srcDir = path.dirname(p.inputPath);
+      const audioSrc = path.join(srcDir, d.audio);
+      if (!fs.existsSync(audioSrc)) {
+        console.warn(`[audiobooks] áudio não encontrado: ${audioSrc}`);
+        continue;
+      }
+      copyIfChanged(audioSrc, path.join(distFolder, "audiobooks", d.audio));
+      if (d.cover && fs.existsSync(path.join(srcDir, d.cover))) {
+        copyIfChanged(path.join(srcDir, d.cover), path.join(distFolder, "audiobooks", d.cover));
+      }
+
+      const audioUrl = `${SITE_URL}/audiobooks/${encodeURIComponent(d.audio)}`;
+      const coverUrl = d.cover ? `${SITE_URL}/audiobooks/${encodeURIComponent(d.cover)}` : "";
+      const pageUrl = SITE_URL + p.url;
+      const date = d.date instanceof Date ? d.date : new Date(d.date || Date.now());
+      const author = [].concat(d.author || "Reino Eterno").join(", ");
+      const feed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${xmlEsc(d.title)}</title>
+    <link>${xmlEsc(pageUrl)}</link>
+    <atom:link href="${xmlEsc(pageUrl + "feed.xml")}" rel="self" type="application/rss+xml"/>
+    <description>${xmlEsc(d.description || d.title)}</description>
+    <language>pt-BR</language>
+    <itunes:author>${xmlEsc(author)}</itunes:author>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:block>Yes</itunes:block>
+    <itunes:category text="Religion &amp; Spirituality"/>
+${coverUrl ? `    <itunes:image href="${xmlEsc(coverUrl)}"/>\n    <image><url>${xmlEsc(coverUrl)}</url><title>${xmlEsc(d.title)}</title><link>${xmlEsc(pageUrl)}</link></image>\n` : ""}    <item>
+      <title>${xmlEsc(d.title)}</title>
+      <link>${xmlEsc(pageUrl)}</link>
+      <guid isPermaLink="false">${xmlEsc(audioUrl)}</guid>
+      <pubDate>${date.toUTCString()}</pubDate>
+      <description>${xmlEsc(d.description || d.title)}</description>
+      <enclosure url="${xmlEsc(audioUrl)}" length="${fs.statSync(audioSrc).size}" type="audio/mpeg"/>
+      <itunes:author>${xmlEsc(author)}</itunes:author>
+${d.duration ? `      <itunes:duration>${xmlEsc(d.duration)}</itunes:duration>\n` : ""}      <itunes:explicit>false</itunes:explicit>
+    </item>
+  </channel>
+</rss>
+`;
+      const feedPath = path.join(distFolder, p.url.replace(/^\//, ""), "feed.xml");
+      fs.mkdirSync(path.dirname(feedPath), { recursive: true });
+      fs.writeFileSync(feedPath, feed);
+      console.log(`[audiobooks] feed: ${p.url}feed.xml`);
+    }
+  });
   // eleventyConfig.addPlugin(pageAssetsPlugin, {
   //   mode: "parse",
   //   postsMatching: "src/posts/*/*.md",
@@ -645,6 +746,13 @@ module.exports = async function (eleventyConfig) {
       })
       .join(", ");
   });
+  // Primeira página da lista cujo frontmatter `key` vale `value`. Liga cada app
+  // à sua página de downloads (`downloadsOf: <título do app>`) e acha a página
+  // central de downloads (`downloadsHub: true`).
+  eleventyConfig.addFilter("findBy", function (pages, key, value) {
+    if (!Array.isArray(pages)) return undefined;
+    return pages.find(p => p.data && p.data[key] === value);
+  });
   eleventyConfig.addFilter("sortByTitle", function (posts) {
     if (!posts || !Array.isArray(posts)) return posts;
     return posts.slice().sort((a, b) => {
@@ -679,6 +787,12 @@ module.exports = async function (eleventyConfig) {
         // Estamos dentro da página de tag
         return `90._assets/tags/${slugify(data.tag.replaceAll(" ", "_"))}/index.html`;
       }
+      // URL curta escolhida na própria nota (ex.: audiobooks). Só vale depois
+      // do portão `published` acima.
+      if (data.permalinkOverride) {
+        return data.permalinkOverride.replace(/\/?$/, "/") + "index.html";
+      }
+
       // Quebra o caminho em pastas e aplica slugify
       let parts = data.page.filePathStem.replaceAll(" ", "_").split("/").map(slugifyKeep);
 

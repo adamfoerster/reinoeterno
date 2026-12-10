@@ -26,15 +26,26 @@
       </a>
       <nav class="nav-links">
         <a href="/#publicacoes">Publicações</a><span class="nav-sep">/</span>
-        <a href="/#apps">Apps</a>
+        <a href="/#apps">Apps</a><span class="nav-sep">/</span>
+        <a href="/90._assets/reinoeterno.online/downloads/">Downloads</a>
       </nav>
     </div>
   </header>
 
-  <main class="container"><article class="prose"><h1>MdBible</h1>🔖 <a href="/90._assets/tags/app/" class="tag-link">app</a><br /><p><img src="/90._assets/reinoeterno.online/mdbible-destaque.png" alt="MdBible" loading="lazy"></p>
+  <main class="container"><article class="prose"><h1>MdBible</h1>🔖 <a href="/90._assets/tags/app/" class="tag-link">app</a><br />
+      <p class="app-cta"><a href="/90._assets/reinoeterno.online/mdbible_-_downloads/" class="cta-btn cta-btn--solid">Downloads e novidades →</a><span class="app-cta__version">Versão 1.14.0</span></p><p><img src="/90._assets/reinoeterno.online/mdbible-destaque.png" alt="MdBible" loading="lazy"></p>
 <p><strong>Uma Bíblia para ler, estudar e anotar — em arquivos que são seus.</strong></p>
 <p>Quem estuda a Bíblia com seriedade acaba espalhando o próprio trabalho por todo lado: destaques presos num aplicativo, anotações em outro, esboços de sermão num terceiro, e um caderno de papel para o resto. Quando o aplicativo muda, fecha ou começa a cobrar, anos de estudo vão junto.</p>
 <p>O MdBible nasceu para acabar com isso. Ele é uma Bíblia completa — leitor, busca, destaques, notas, planos de leitura — que guarda <strong>tudo</strong> em arquivos Markdown comuns, numa pasta que você escolhe. O texto bíblico é Markdown. Suas notas são Markdown. Seus planos são Markdown. Não há conta, não há servidor, e nada que você não consiga abrir em qualquer outro programa.</p>
+<h2 id="fotos" tabindex="-1">Fotos</h2>
+<div class="app-gallery">
+<p><img src="/90._assets/reinoeterno.online/screenshots/mdbible/03.png" alt="Hoje: a leitura do dia" loading="lazy"><br>
+<img src="/90._assets/reinoeterno.online/screenshots/mdbible/01.png" alt="O leitor" loading="lazy"><br>
+<img src="/90._assets/reinoeterno.online/screenshots/mdbible/02.png" alt="Uma nota de estudo" loading="lazy"><br>
+<img src="/90._assets/reinoeterno.online/screenshots/mdbible/05.png" alt="As notas de estudo" loading="lazy"><br>
+<img src="/90._assets/reinoeterno.online/screenshots/mdbible/04.png" alt="Um plano de leitura" loading="lazy"><br>
+<img src="/90._assets/reinoeterno.online/screenshots/mdbible/06.png" alt="Seus dados, no seu cofre" loading="lazy"></p>
+</div>
 <h2 id="parte_do_mdsuite" tabindex="-1">Parte do MdSuite</h2>
 <p>O MdBible é um dos apps do <strong>MdSuite</strong>, um conjunto de aplicativos feitos para trabalhar direto sobre os seus dados em Markdown, de modo que eles continuem sendo seus.</p>
 <p>A ideia é a do <strong>segundo cérebro</strong>, que o <a href="https://obsidian.md/">Obsidian</a> popularizou: você mantém um único cofre — uma pasta simples — onde guarda e organiza tudo o que usa, e liga uma coisa à outra com links. Cada app do MdSuite é só mais uma maneira de trabalhar sobre essa mesma pasta, e não um silo à parte. Seu estudo bíblico passa a morar ao lado do seu diário, dos seus projetos, das suas leituras — e uma nota de sermão pode citar João 3.16 e, na mesma linha, linkar aquela reflexão que você escreveu há dois anos.</p>
@@ -63,12 +74,24 @@
 <p>Aqui estão algumas versões que você pode baixar e usar se possuir permissão.</p>
 <p><a href="/90._assets/reinoeterno.online/mdbible_-_versoes">Versões da Bíblia em Markdown</a></p>
 <h2 id="baixe" tabindex="-1">Baixe</h2>
-<p><a href="https://play.google.com/store/apps/details?id=com.adamfoerster.mdbible" target="_blank" rel="noopener">Baixar na Google Play →</a></p>
+<p>O MdBible está na Google Play. Links, a versão atual e as novidades de cada versão: <strong>👉 <a href="/90._assets/reinoeterno.online/mdbible_-_downloads">Downloads e novidades</a></strong></p>
 <p>Sem anúncios. Sem assinatura. Sem coleta de dados — leia a <a href="/90._assets/reinoeterno.online/mdbible_privacy_policy">política de privacidade</a>.</p>
 <p><img src="/90._assets/reinoeterno.online/mdbible-icon.png" alt="MdBible" loading="lazy"></p>
 
       <div class="article-footer">
         <br />
+      </div>
+      
+      <hr />
+      <div class="backlinks">
+        <h3>Links para esta página</h3>
+        <ul>
+          
+          <li>
+            <a href="/90._assets/reinoeterno.online/mdbible_-_downloads">MdBible — downloads e novidades</a>
+          </li>
+          
+        </ul>
       </div>
       
     </article></main>
@@ -82,6 +105,28 @@
       © 2026 Reino Eterno
     </div>
   </footer>
+  <dialog class="lightbox" aria-label="Imagem ampliada">
+    <form method="dialog"><button class="lightbox__close" aria-label="Fechar">×</button></form>
+    <img alt="" />
+    <p class="lightbox__caption"></p>
+  </dialog>
+  <script>
+    // Galeria dos apps: clicar numa foto abre ela grande; Esc, × ou um clique fora fecham.
+    (function () {
+      var box = document.querySelector(".lightbox");
+      if (!box || !box.showModal || !document.querySelector(".app-gallery img")) return;
+      var img = box.querySelector("img"), cap = box.querySelector(".lightbox__caption");
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (t.matches && t.matches(".app-gallery img")) {
+          img.src = t.currentSrc || t.src; img.alt = t.alt; cap.textContent = t.alt;
+          box.showModal();
+        } else if (t === box) {
+          box.close();
+        }
+      });
+    })();
+  </script>
 </body>
 
 </html>

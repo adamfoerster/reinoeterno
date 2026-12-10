@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Comentário de Tessalonicenses</title>
+    <link>https://reinoeterno.online/audiobooks/tessalonicenses/</link>
+    <atom:link href="https://reinoeterno.online/audiobooks/tessalonicenses/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Audiolivro do comentário de Robert Govett às epístolas aos Tessalonicenses (obra em domínio público).</description>
+    <language>pt-BR</language>
+    <itunes:author>Robert Govett</itunes:author>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:block>Yes</itunes:block>
+    <itunes:category text="Religion &amp; Spirituality"/>
+    <itunes:image href="https://reinoeterno.online/audiobooks/tessalonicenses.png"/>
+    <image><url>https://reinoeterno.online/audiobooks/tessalonicenses.png</url><title>Comentário de Tessalonicenses</title><link>https://reinoeterno.online/audiobooks/tessalonicenses/</link></image>
+    <item>
+      <title>Comentário de Tessalonicenses</title>
+      <link>https://reinoeterno.online/audiobooks/tessalonicenses/</link>
+      <guid isPermaLink="false">https://reinoeterno.online/audiobooks/tessalonicenses.mp3</guid>
+      <pubDate>Thu, 19 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Audiolivro do comentário de Robert Govett às epístolas aos Tessalonicenses (obra em domínio público).</description>
+      <enclosure url="https://reinoeterno.online/audiobooks/tessalonicenses.mp3" length="225354864" type="audio/mpeg"/>
+      <itunes:author>Robert Govett</itunes:author>
+      <itunes:duration>04:20:50</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+  </channel>
+</rss>

@@ -26,15 +26,31 @@
       </a>
       <nav class="nav-links">
         <a href="/#publicacoes">Publicações</a><span class="nav-sep">/</span>
-        <a href="/#apps">Apps</a>
+        <a href="/#apps">Apps</a><span class="nav-sep">/</span>
+        <a href="/90._assets/reinoeterno.online/downloads/">Downloads</a>
       </nav>
     </div>
   </header>
 
-  <main class="container"><article class="prose"><h1>KidsHabits</h1>🔖 <a href="/90._assets/tags/app/" class="tag-link">app</a><br /><p><img src="/90._assets/reinoeterno.online/kidshabits-icon.png" alt="KidsHabits" loading="lazy"></p>
+  <main class="container"><article class="prose"><h1>KidsHabits</h1>🔖 <a href="/90._assets/tags/app/" class="tag-link">app</a><br />
+      <p class="app-cta"><a href="/90._assets/reinoeterno.online/kidshabits_-_downloads/" class="cta-btn cta-btn--solid">Downloads e novidades →</a><span class="app-cta__version">Versão 1.8.1</span></p><p><img src="/90._assets/reinoeterno.online/kidshabits-icon.png" alt="KidsHabits" loading="lazy"></p>
 <p><strong>Kids Habits – Rastreador de Tarefas e Recompensas</strong></p>
 <p>Crie ótimos hábitos e mantenha seus filhos motivados com o Kids Habits — o rastreador de tarefas simples e prático, criado para famílias ocupadas.</p>
 <p>Configure tarefas, atribua pontos e deixe seus filhos ganharem recompensas que realmente importam. Seja com um filho ou vários, o Kids Habits oferece uma visão clara do desempenho de todos em um relance.</p>
+<h2 id="fotos_e_videos" tabindex="-1">Fotos e vídeos</h2>
+<div class="app-gallery">
+<p><img src="/90._assets/reinoeterno.online/screenshots/kidshabits/01-home.png" alt="Início: o painel da família" loading="lazy"><br>
+<img src="/90._assets/reinoeterno.online/screenshots/kidshabits/02-track.png" alt="Marcar as tarefas do dia" loading="lazy"><br>
+<img src="/90._assets/reinoeterno.online/screenshots/kidshabits/03-redeem.png" alt="Trocar pontos por recompensas" loading="lazy"><br>
+<img src="/90._assets/reinoeterno.online/screenshots/kidshabits/04-rewards.png" alt="O catálogo de recompensas" loading="lazy"><br>
+<img src="/90._assets/reinoeterno.online/screenshots/kidshabits/05-chores.png" alt="As tarefas de cada filho" loading="lazy"><br>
+<img src="/90._assets/reinoeterno.online/screenshots/kidshabits/06-report.png" alt="O relatório semanal" loading="lazy"></p>
+</div>
+<div class="app-videos">
+<p><video controls playsinline preload="metadata" src="/90._assets/reinoeterno.online/promos/kidshabits_promo.mp4#t=0.1" title="Vídeo promocional do KidsHabits" aria-label="Vídeo promocional do KidsHabits"></video><br>
+<video controls playsinline preload="metadata" src="/90._assets/reinoeterno.online/promos/kidshabits_promo_2.mp4#t=0.1" title="Vídeo promocional do KidsHabits (2)" aria-label="Vídeo promocional do KidsHabits (2)"></video></p>
+</div>
+<h2 id="recursos" tabindex="-1">Recursos</h2>
 <p><strong>🗓 Rastreamento Diário de Tarefas</strong><br>
 Atribua tarefas a dias específicos da semana para cada filho. Marque-as como concluídas com um único toque ou use o cronômetro integrado para tarefas que precisam ser finalizadas dentro de um prazo determinado. Perdeu uma tarefa? Ative o modo Segunda Chance para que as crianças possam compensá-la mais tarde.</p>
 <p><strong>⭐ Pontos e Recompensas</strong><br>
@@ -50,10 +66,23 @@ Disponível em inglês, espanhol e português brasileiro.</p>
 <p><strong>🔒 Privacidade Garantida</strong><br>
 Sem anúncios. Sem assinaturas. Sem venda de dados. As informações da sua família ficam no seu dispositivo e no nosso servidor, só para sincronizar os aparelhos da família, e nunca são compartilhadas com terceiros. Leia a <a href="/90._assets/reinoeterno.online/kidshabits_privacy_policy">política de privacidade</a>.</p>
 <p>O Kids Habits foi desenvolvido para pais. As crianças não precisam de uma conta.</p>
-<p><a href="https://play.google.com/store/apps/details?id=com.adamfoerster.kidshabits" target="_blank" rel="noopener">Baixar na Google Play →</a></p>
+<h2 id="baixe" tabindex="-1">Baixe</h2>
+<p>O KidsHabits está na Google Play. Links, a versão atual e as novidades de cada versão: <strong>👉 <a href="/90._assets/reinoeterno.online/kidshabits_-_downloads">Downloads e novidades</a></strong></p>
 
       <div class="article-footer">
         <br />
+      </div>
+      
+      <hr />
+      <div class="backlinks">
+        <h3>Links para esta página</h3>
+        <ul>
+          
+          <li>
+            <a href="/90._assets/reinoeterno.online/kidshabits_-_downloads">KidsHabits — downloads e novidades</a>
+          </li>
+          
+        </ul>
       </div>
       
     </article></main>
@@ -67,6 +96,28 @@ Sem anúncios. Sem assinaturas. Sem venda de dados. As informações da sua fam�
       © 2026 Reino Eterno
     </div>
   </footer>
+  <dialog class="lightbox" aria-label="Imagem ampliada">
+    <form method="dialog"><button class="lightbox__close" aria-label="Fechar">×</button></form>
+    <img alt="" />
+    <p class="lightbox__caption"></p>
+  </dialog>
+  <script>
+    // Galeria dos apps: clicar numa foto abre ela grande; Esc, × ou um clique fora fecham.
+    (function () {
+      var box = document.querySelector(".lightbox");
+      if (!box || !box.showModal || !document.querySelector(".app-gallery img")) return;
+      var img = box.querySelector("img"), cap = box.querySelector(".lightbox__caption");
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (t.matches && t.matches(".app-gallery img")) {
+          img.src = t.currentSrc || t.src; img.alt = t.alt; cap.textContent = t.alt;
+          box.showModal();
+        } else if (t === box) {
+          box.close();
+        }
+      });
+    })();
+  </script>
 </body>
 
 </html>
