@@ -1,6 +1,6 @@
 ---
 name: app-releases
-description: Confere se algum app publicado no reinoeterno.online (MeshSync, MdBible, KidsHabits, Promised Land) tem versão nova — instalador gerado no build do projeto ou versão no CHANGELOG à frente do site — e publica no vault - copia o instalador, troca o link de download, atualiza `platforms`/`version` (que geram o <app>-version.txt), escreve as novidades e reconstrói o site. Use quando o usuário disser que atualizou um binário ou lançou uma versão, ou pedir para checar/atualizar as versões, os downloads ou o version.txt dos apps.
+description: Confere se algum app publicado no reinoeterno.online (MeshSync, MdBible, MdPrayer, KidsHabits, Promised Land) tem versão nova — instalador gerado no build do projeto ou versão no CHANGELOG à frente do site — e publica no vault - copia o instalador, troca o link de download, atualiza `platforms`/`version` (que geram o <app>-version.txt), escreve as novidades e reconstrói o site. Use quando o usuário disser que atualizou um binário ou lançou uma versão, ou pedir para checar/atualizar as versões, os downloads ou o version.txt dos apps.
 ---
 
 # Publicar versões novas dos apps

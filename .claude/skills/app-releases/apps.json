@@ -46,6 +46,28 @@
         "android"
       ]
     },
+    "mdprayer": {
+      "repo": "C:/Users/Adam/projects/mdPrayer",
+      "note": "MdPrayer - Downloads.md",
+      "installerMajorOffset": 1,
+      "installers": {
+        "windows": {
+          "label": "Windows",
+          "globs": [
+            "composeApp/build/windows/MdPrayer-*.exe"
+          ]
+        },
+        "macos": {
+          "label": "macOS",
+          "globs": [
+            "composeApp/build/compose/binaries/main/dmg/MdPrayer-*.dmg"
+          ]
+        }
+      },
+      "stores": [
+        "android"
+      ]
+    },
     "kidshabits": {
       "repo": "C:/Users/Adam/projects/kidshabits",
       "note": "KidsHabits - Downloads.md",
