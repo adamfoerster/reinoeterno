@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>
+    Estado-Maior 1942 - Reino Eterno Online
+  </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" href="/assets/favicon.ico" sizes="32x32" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+
+<body>
+  <header class="site-nav">
+    <div class="site-nav__inner">
+      <a href="/" class="brand">
+        <img class="brand-logo" src="/assets/reinoeterno-logo.png" alt="" width="36" height="36" />
+        <span class="brand-name">Reino&nbsp;Eterno</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/#publicacoes">Publicações</a><span class="nav-sep">/</span>
+        <a href="/#apps">Apps</a><span class="nav-sep">/</span>
+        <a href="/90._assets/reinoeterno.online/downloads/">Downloads</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container"><article class="prose"><h1>Estado-Maior 1942</h1>🔖 <a href="/90._assets/tags/app/" class="tag-link">app</a>, <a href="/90._assets/tags/jogo/" class="tag-link">jogo</a><br /><p><strong>Um jogo de guerra de tabuleiro na Europa e no norte da África.</strong></p>
+<p>Escolha os Aliados ou o Eixo e dispute as 12 cidades de vitória contra o computador. Você planeja os ataques no mapa, rola todos os dados de uma vez e só então decide para qual frente vai cada dado. Pontos de comando e cartas ajudam a controlar a sorte, com infantaria, artilharia, tanques, aviões, navios e produção.</p>
+<p>São três níveis de dificuldade: Recruta, Oficial e Marechal. A campanha fica salva no próprio navegador.</p>
+<h2 id="jogue_agora" tabindex="-1">Jogue agora</h2>
+<p><strong>👉 <a href="/assets/jogos/estado-maior-1942.html">Jogar Estado-Maior 1942</a></strong></p>
+<p>Sem instalar nada e sem cadastro. Funciona no computador e no celular.</p>
+
+      <div class="article-footer">
+        👨‍💼 Adam Foerster<br />
+      </div>
+      
+    </article></main>
+
+  <footer class="site-footer">
+    <div>
+      <div class="site-footer__name">Reino Eterno</div>
+      <div class="site-footer__tag">Acumulando um tesouro que não pode ser roubado. Esperando um reino que não acabará.</div>
+    </div>
+    <div class="site-footer__meta">
+      © 2026 Reino Eterno
+    </div>
+  </footer>
+  <dialog class="lightbox" aria-label="Imagem ampliada">
+    <form method="dialog"><button class="lightbox__close" aria-label="Fechar">×</button></form>
+    <img alt="" />
+    <p class="lightbox__caption"></p>
+  </dialog>
+  <script>
+    // Galeria dos apps: clicar numa foto abre ela grande; Esc, × ou um clique fora fecham.
+    (function () {
+      var box = document.querySelector(".lightbox");
+      if (!box || !box.showModal || !document.querySelector(".app-gallery img")) return;
+      var img = box.querySelector("img"), cap = box.querySelector(".lightbox__caption");
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (t.matches && t.matches(".app-gallery img")) {
+          img.src = t.currentSrc || t.src; img.alt = t.alt; cap.textContent = t.alt;
+          box.showModal();
+        } else if (t === box) {
+          box.close();
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>
