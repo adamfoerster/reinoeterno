@@ -407,23 +407,73 @@ DEFS.push(
 const DM=Object.fromEntries(DEFS.map(d=>[d.id,d]));
 const P=Math.PI,it=(id,l,x,z,r=0,a,b)=>({id,l,x,z,r,a:a||DM[id].a,b:b||DM[id].b});
 const W='#f6f4ef',CT='#e9e6df',QT='#f1f0ed';
+/* disposição salva pelo usuário */
 const START=[
- it('tapete',0,3.0,2.45,0,'#cfc6b8'),it('sofaL',0,1.52,1.85),it('cafe',0,3.0,2.35),it('rack',0,5.5,2.27,-P/2),it('planta',0,5.35,.6),it('luminaria',0,.45,4.1),
- it('jantar6',0,2.65,6.3,0,WOODS[1],FAB[2]),it('quadro',0,.11,7.4,P/2,'#b86a4b'),
- it('ilhaG',0,2.89,8.78),it('banqueta',0,2.21,8.08,0,FAB[3]),it('banqueta',0,2.89,8.08,0,FAB[3]),it('banqueta',0,3.57,8.08,0,FAB[3]),
- it('bancamenor',0,.4,8.72,P/2,CT,QT),it('aereo100',0,.26,8.72,P/2),it('geladeira',0,.46,9.7,P/2),it('bancamenor',0,.4,10.72,P/2,CT,QT),it('aereo100',0,.26,10.72,P/2),
- it('banca75',0,2.03,11.0,P),it('fogao',0,2.8,10.98,P),it('banca75',0,3.57,11.0,P),it('aereo',0,2.03,11.14,P),it('aereo',0,3.57,11.14,P),
- it('estante',0,.6,12.45,P),it('estante',0,1.6,12.45,P),
- it('escriv',0,1.56,14.5,-P/2),it('estante',0,1.2,12.95,0),it('estante',0,2.15,12.95,0),it('poltrona',0,.75,15.7,P*.75),
- it('tapete',0,8.76,2.1,0,'#d9d4ca'),it('casal',0,8.76,1.2,0,FAB[0],WOODS[1]),it('criado',0,7.42,.3),it('criado',0,10.12,.3),it('rack',0,8.6,4.22,P),it('poltrona',0,11.05,3.5,-P*.75,FAB[6]),
- it('maquina',0,7.43,7.57,P),it('maquina',0,8.1,7.57,P),
- it('suv',0,7.95,13.6,P,'#e8e8e6'),it('suv',0,10.35,13.6,P,'#5b6470'),
- it('tapete',1,2.5,10.1,0,'#c7cbc6'),it('sofa3',1,2.44,8.75),it('sofa2',1,.6,10.2,P/2,FAB[3],WOODS[4]),it('cafe',1,2.5,10.1),it('rack',1,2.48,11.58,P),
- it('casal',1,1.18,14.57,P/2,FAB[5],WOODS[1]),it('criado',1,.32,13.35,P/2),it('comoda',1,3.18,14.9,-P/2),it('planta',1,.45,16.1),
- it('casal',1,5.53,15.27,P,FAB[7],WOODS[1]),it('criado',1,4.35,16.12,P),it('comoda',1,3.82,14.4,P/2),
- it('casal',1,10.5,14.7,-P/2,FAB[6],WOODS[5]),it('criado',1,11.36,13.5,-P/2),it('escriv',1,8.85,15.4,P/2,WOODS[5]),
- it('casal',1,10.14,9.36,0,FAB[9],WOODS[0]),it('criado',1,8.95,8.5),it('estante',1,8.86,10.2,P/2),
- it('mesaext',0,2.0,-2.2),it('espreg',0,7.6,-2.4,0),it('espreg',0,8.7,-2.4,0)];
+ {"id":"tapete","l":0,"x":2,"z":2.15,"r":0,"a":"#cfc6b8","b":"#ffffff"},
+ {"id":"sofaL","l":0,"x":3,"z":2.7,"r":3.141592653589793,"a":"#b8b2a8","b":"#232323"},
+ {"id":"cafe","l":0,"x":2.6,"z":2.45,"r":0,"a":"#c49a6c","b":"#232323"},
+ {"id":"rack","l":0,"x":0.6,"z":2.1,"r":-1.5707963267948966,"a":"#e0c9a3","b":"#1d1f22"},
+ {"id":"planta","l":0,"x":5.35,"z":0.6,"r":0,"a":"#b9b2a6","b":"#4f7a4a"},
+ {"id":"luminaria","l":0,"x":0.45,"z":4.1,"r":0,"a":"#f3ead7","b":"#232323"},
+ {"id":"jantar6","l":0,"x":2.65,"z":6.3,"r":0,"a":"#c49a6c","b":"#b8b2a8"},
+ {"id":"quadro","l":0,"x":0.11,"z":7.4,"r":1.5707963267948966,"a":"#b86a4b","b":"#232323"},
+ {"id":"ilhaG","l":0,"x":2.89,"z":8.78,"r":0,"a":"#e9e6df","b":"#f1f0ed"},
+ {"id":"banqueta","l":0,"x":2.21,"z":8.08,"r":0,"a":"#8a8f94","b":"#232323"},
+ {"id":"banqueta","l":0,"x":2.89,"z":8.08,"r":0,"a":"#8a8f94","b":"#232323"},
+ {"id":"banqueta","l":0,"x":3.57,"z":8.08,"r":0,"a":"#8a8f94","b":"#232323"},
+ {"id":"bancamenor","l":0,"x":0.4,"z":8.72,"r":1.5707963267948966,"a":"#e9e6df","b":"#f1f0ed"},
+ {"id":"aereo100","l":0,"x":0.26,"z":8.72,"r":1.5707963267948966,"a":"#e9e6df","b":"#1d1f22"},
+ {"id":"geladeira","l":0,"x":0.46,"z":9.7,"r":1.5707963267948966,"a":"#c9ccd0","b":"#1d1f22"},
+ {"id":"bancamenor","l":0,"x":0.4,"z":10.72,"r":1.5707963267948966,"a":"#e9e6df","b":"#f1f0ed"},
+ {"id":"aereo100","l":0,"x":0.26,"z":10.72,"r":1.5707963267948966,"a":"#e9e6df","b":"#1d1f22"},
+ {"id":"banca75","l":0,"x":2.03,"z":11,"r":3.141592653589793,"a":"#e9e6df","b":"#f1f0ed"},
+ {"id":"fogao","l":0,"x":2.8,"z":10.98,"r":3.141592653589793,"a":"#c9ccd0","b":"#1d1f22"},
+ {"id":"banca75","l":0,"x":3.57,"z":11,"r":3.141592653589793,"a":"#e9e6df","b":"#f1f0ed"},
+ {"id":"aereo","l":0,"x":2.03,"z":11.14,"r":3.141592653589793,"a":"#e9e6df","b":"#1d1f22"},
+ {"id":"aereo","l":0,"x":3.57,"z":11.14,"r":3.141592653589793,"a":"#e9e6df","b":"#1d1f22"},
+ {"id":"estante","l":0,"x":0.6,"z":12.45,"r":3.141592653589793,"a":"#f4f2ee","b":"#c49a6c"},
+ {"id":"estante","l":0,"x":1.6,"z":12.45,"r":3.141592653589793,"a":"#f4f2ee","b":"#c49a6c"},
+ {"id":"escriv","l":0,"x":1.7,"z":15.8,"r":-1.5707963267948966,"a":"#c49a6c","b":"#3d4147"},
+ {"id":"estante","l":0,"x":0.25,"z":15.8,"r":1.5707963267948966,"a":"#f4f2ee","b":"#c49a6c"},
+ {"id":"tapete","l":0,"x":8.76,"z":2.1,"r":0,"a":"#d9d4ca","b":"#ffffff"},
+ {"id":"casal","l":0,"x":8.76,"z":1.2,"r":0,"a":"#f2efe9","b":"#c49a6c"},
+ {"id":"criado","l":0,"x":7.42,"z":0.3,"r":0,"a":"#f4f2ee","b":"#232323"},
+ {"id":"criado","l":0,"x":10.12,"z":0.3,"r":0,"a":"#f4f2ee","b":"#232323"},
+ {"id":"rack","l":0,"x":8.6,"z":4.22,"r":3.141592653589793,"a":"#e0c9a3","b":"#1d1f22"},
+ {"id":"maquina","l":0,"x":7.43,"z":7.57,"r":3.141592653589793,"a":"#f4f4f2","b":"#1d1f22"},
+ {"id":"maquina","l":0,"x":8.1,"z":7.57,"r":3.141592653589793,"a":"#f4f4f2","b":"#1d1f22"},
+ {"id":"suv","l":0,"x":9,"z":19.65,"r":3.141592653589793,"a":"#e8e8e6","b":"#1d1f22"},
+ {"id":"tapete","l":1,"x":2.5,"z":10.1,"r":0,"a":"#c7cbc6","b":"#ffffff"},
+ {"id":"sofa3","l":1,"x":2.44,"z":8.75,"r":0,"a":"#8a8f94","b":"#232323"},
+ {"id":"sofa2","l":1,"x":0.6,"z":10.2,"r":1.5707963267948966,"a":"#8a8f94","b":"#232323"},
+ {"id":"cafe","l":1,"x":2.5,"z":10.1,"r":0,"a":"#c49a6c","b":"#232323"},
+ {"id":"rack","l":1,"x":2.48,"z":11.58,"r":3.141592653589793,"a":"#e0c9a3","b":"#1d1f22"},
+ {"id":"casal","l":1,"x":1.1,"z":14.5,"r":1.5707963267948966,"a":"#2b3a55","b":"#c49a6c"},
+ {"id":"criado","l":1,"x":0.32,"z":13.35,"r":1.5707963267948966,"a":"#f4f2ee","b":"#232323"},
+ {"id":"comoda","l":1,"x":3.2,"z":14.55,"r":-1.5707963267948966,"a":"#e0c9a3","b":"#232323"},
+ {"id":"casal","l":1,"x":4.7,"z":14.65,"r":7.853981633974483,"a":"#b86a4b","b":"#c49a6c"},
+ {"id":"criado","l":1,"x":3.9,"z":15.75,"r":7.853981633974483,"a":"#f4f2ee","b":"#232323"},
+ {"id":"mesaext","l":0,"x":2,"z":-2.2,"r":0,"a":"#232323","b":"#8a8f94"},
+ {"id":"espreg","l":0,"x":7.6,"z":-2.4,"r":0,"a":"#f2efe9","b":"#c49a6c"},
+ {"id":"espreg","l":0,"x":8.7,"z":-2.4,"r":0,"a":"#f2efe9","b":"#c49a6c"},
+ {"id":"escriv","l":0,"x":2.3,"z":15.8,"r":1.5707963267948966,"a":"#c49a6c","b":"#3d4147"},
+ {"id":"sofa2","l":0,"x":0.6,"z":13.85,"r":1.5707963267948966,"a":"#3d4147","b":"#c49a6c"},
+ {"id":"poltrona","l":0,"x":2.75,"z":0.7,"r":5.235987755982988,"a":"#b86a4b","b":"#8a5a3b"},
+ {"id":"aparador","l":0,"x":5.5,"z":7.05,"r":4.71238898038469,"a":"#8a5a3b","b":"#232323"},
+ {"id":"aparador","l":0,"x":5.55,"z":13.15,"r":4.71238898038469,"a":"#8a5a3b","b":"#232323"},
+ {"id":"aereo100","l":0,"x":6.35,"z":7.75,"r":3.141592653589793,"a":"#e9e6df","b":"#1d1f22"},
+ {"id":"aereo100","l":0,"x":7.3,"z":7.75,"r":3.141592653589793,"a":"#e9e6df","b":"#1d1f22"},
+ {"id":"comoda","l":0,"x":6.15,"z":2.3,"r":1.5707963267948966,"a":"#e0c9a3","b":"#232323"},
+ {"id":"buffet","l":0,"x":11.35,"z":2.15,"r":4.71238898038469,"a":"#e0c9a3","b":"#232323"},
+ {"id":"criado","l":1,"x":0.3,"z":15.7,"r":1.5707963267948966,"a":"#f4f2ee","b":"#232323"},
+ {"id":"criado","l":1,"x":4,"z":13.55,"r":7.853981633974483,"a":"#f4f2ee","b":"#232323"},
+ {"id":"solteiro","l":1,"x":11.05,"z":15.4,"r":3.141592653589793,"a":"#d9a5a0","b":"#e0c9a3"},
+ {"id":"criado","l":1,"x":9.8,"z":13.35,"r":0,"a":"#f4f2ee","b":"#232323"},
+ {"id":"comoda","l":1,"x":8.7,"z":14.8,"r":1.5707963267948966,"a":"#e0c9a3","b":"#232323"},
+ {"id":"beliche","l":1,"x":9.2,"z":9.9,"r":0,"a":"#7d9a86","b":"#c49a6c"},
+ {"id":"comoda","l":1,"x":11.35,"z":10,"r":4.71238898038469,"a":"#e0c9a3","b":"#232323"},
+ {"id":"estante","l":0,"x":11.25,"z":13.3,"r":4.71238898038469,"a":"#3d4147","b":"#c49a6c"},
+ {"id":"estante","l":0,"x":11.25,"z":14.25,"r":4.71238898038469,"a":"#3d4147","b":"#c49a6c"}];
 /* ---------- estado ---------- */
 const WALLC=['#f1ede5','#ffffff','#e6e1d6','#d9cfc1','#cfd3d2','#b9c3c4','#9fb1a3','#6f8578','#a9bccb','#4c6076','#e3c9b4','#c98f6f','#e7d9a8','#d9b9bd','#8f8a94','#3d4147'];
 const EXTC=['#d9cfc1','#efe9dd','#ffffff','#c9c8c4','#8f9294','#4a4a4e','#22272c','#a7b3a2','#5f7468','#9db2c0','#33475b','#c98f6f','#8a5a3b','#7a3b34','#e7d9a8','#5a3b26'];
@@ -436,10 +486,10 @@ const SCH=[
  {n:'Terracota',w:'#f1ede5',a:'#e3c9b4',f:[0,4],x:{ext:'#e0b79a',trim:'#f6eee2',roof:'#7a4a3c',door:'#5a3b26',gar:'#efe2d2',stone:'#e6d8c6',fr:'#5a3b26'}}];
 let S;
 const bySch=s=>{const p={},c={},f={};for(const r of R){p[r.id]=s.a&&['suite','q2','q4','den'].includes(r.id)?s.a:s.w;c[r.id]='#fafaf8';f[r.id]=['gar','tec','tec2'].includes(r.id)?8:wet.includes(r.id)?(s.f?.[0]??0):up.includes(r.id)?(s.f?.[1]??3):(s.f?.[0]??0)}return{p,c,f,x:{...s.x}}};
-const DEFAULT=()=>({v:1,...bySch(SCH[0]),it:START.map(i=>({...i}))});
+const DEFAULT=()=>{const d={v:1,...bySch(SCH[0]),it:START.map(i=>({...i}))};d.c.den='#f1ede5';return d};
 const setC=(m,h)=>m.color.copy(lin(h));
 function applyC(){for(const r of R){setC(paint[r.id],S.p[r.id]);setC(ceil[r.id],S.c[r.id]);ceil[r.id].emissive.copy(ceil[r.id].color).multiplyScalar(.25);for(const m of floorMesh[r.id])m.material=floorM[S.f[r.id]]}for(const k in S.x)setC(k==='ext'?paint.ext:X[k],S.x[k]);redraw()}
-const KEY='sobrado5q-v1',store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(){try{localStorage.setItem(KEY,ser());return true}catch(e){return false}}};
+const KEY='sobrado5q-v2',store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(){try{localStorage.setItem(KEY,ser());return true}catch(e){return false}}};
 const ser=()=>JSON.stringify(S);
 const hex=/^#[0-9a-f]{6}$/i;
 function clean(o){const d=DEFAULT();if(!o||typeof o!=='object'||!Array.isArray(o.it))return null;for(const k of['p','c','x'])for(const i in d[k])if(hex.test(o[k]?.[i]))d[k][i]=o[k][i];for(const i in d.f)if(FLOORS[o.f?.[i]])d.f[i]=+o.f[i];

@@ -344,7 +344,8 @@ function buildShell(){
  // telhados, beiral, lucarnas, chaminé
  buildRoof('C',ROOF);
  buildRoof('C1',[hip(1597-18-30,-30,2186+30,658,'nwe',.45,291)],[[1200,333,1794,700]]);
- for(const q of[[395,590,1794,1452],[0,658,396,1386],[1793,658,2186,1386],[1250,333,1794,592]]){bx('C',M.trimX,q[0]-33,561,q[1]-33,q[2]+33,573,q[3]+33);bx('C',M.trimX,q[0]-5,535,q[1]-5,q[2]+5,562,q[3]+5)}
+ /* os beirais são caixas que cobrem a planta inteira: recortados no vão da escada do ático, senão viram um tampo */
+for(const q of[[395,590,1794,1452],[0,658,396,1386],[1793,658,2186,1386],[1250,333,1794,592]])for(const[d,y0,y1]of[[33,561,573],[5,535,562]])for(const[x0,z0,x1,z1]of cut([[q[0]-d,q[1]-d,q[2]+d,q[3]+d]],HOLES[3]))bx('C',M.trimX,x0,y0,z0,x1,y1,z1)
  bx('C1',M.trimX,1579-28,271,-28,2186+28,284,333);bx('C1',M.trimX,1796,271,330,2186+28,284,656);
  for(const d of DORM){const zf=d.z,zi=d.f>0?1522-(DE-E0)/S-0:0;const z2=d.f>0?(1487-(DE-E0)/S):(555+(DE-E0)/S);const g='C';
   for(const k of[-1,1]){const x=(d.x+k*DW)/100,P=[[x,roofH(d.x,zf,1)/100,zf/100],[x,DE/100,zf/100],[x,DE/100,z2/100]];const b=B(g,M.cheek);const n=[k,0,0],U=P.map(p=>[p[2],p[1]]);tri(b,k*d.f>0?P:[P[0],P[2],P[1]],n,k*d.f>0?U:[U[0],U[2],U[1]])}
@@ -651,5 +652,6 @@ document.querySelectorAll('#floors button').forEach((b,i)=>b.style.backgroundIma
 tab('vistas',innerWidth>760);amb_();size();fly(...CAMS.Frente(),1);msg.remove();
 window.claude?.hot?.snapshot?.(()=>{save(0);return{level}});window.claude?.hot?.ready?.(d=>{if(d&&d.level!=null&&d.level!==9)setLevel(d.level)});
 requestAnimationFrame(loop);
+window.__e=c=>eval(c); // usado pela rua.html para compor a cena
 window.__s={cam,orb,setLevel,startWalk,endWalk,pl,keys,render,tick,ground,hit,st:()=>st,ITG,G,setNight:v=>{night=v;amb_()},ren,sel:()=>sel,fly,CAMS,DEFS};
 }</script></body></html>

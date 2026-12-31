@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinco casas na mesma rua</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1f23);--ink:light-dark(#1d2125,#f1efea);--line:light-dark(#dcdad5,#383d43)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.3 system-ui,sans-serif;overflow:hidden}
+nav{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto;align-items:center}
+nav b{margin-right:8px;white-space:nowrap}
+nav button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 16px;cursor:pointer;white-space:nowrap}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button:disabled{opacity:.45;cursor:wait}
+main{position:relative;flex:1;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+iframe.on{visibility:visible}
+#load{position:absolute;inset:0;display:grid;place-content:center}
+[hidden]{display:none}
+@media (max-width:600px){nav b{display:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Casa em foco"><b>Foco:</b></nav>
+<main><div id="load">Montando a rua…</div></main>
+<script>
+'use strict';
+/* A McAllister fica do outro lado da rua, de frente para as outras duas. Cada casa continua sendo o seu próprio editor (num iframe). A casa em foco recebe uma cópia
+   das outras e a rua, posicionadas em relação a ela.
+   Coordenadas da rua: a rua corre em x, chão em y=0; a amarelinha e o sobrado olham para +z.
+   pos/rot levam a casa para a rua; lot é o terreno [x0,z0,x1,z1] em coordenadas da própria casa. */
+const HOUSES=[
+ {id:'amarelinha',n:'Casa amarelinha',src:'casa-amarelinha.html?v=2',pos:[0,.15,0],rot:0,lot:[-6,-4,16,21.5],grass:'#7fa552',srgb:true,
+  level:'lev',full:2,groups:'[G[0],G[1],roofMain,roofRear,porch,items,site]',env:'[site]',walking:'walk',leave:'endWalk()',redraw:'redraw(1)',camera:'camera',orbit:'orbit'},
+ {id:'mcallister',n:'McAllister',src:'mcallister.html',pos:[25,.75,56],rot:Math.PI,lot:[-3,-4,25,19.5],grass:'#eef3f7',srgb:true,
+  level:'level',full:9,groups:'[house]',env:'[G.X]',walking:'walk',leave:'endWalk()',redraw:'dirty(1)',camera:'cam',orbit:'orb'},
+ {id:'cima',n:'Casa de cima',src:'casa-de-cima-3d.html',pos:[22,0,16.5],rot:Math.PI/2,lot:[-5,-4,10,9.25],grass:'#8fae6a',srgb:false,
+  level:'S.lv',full:'"all"',groups:'[...LV,ROOF,furnG]',env:'[]',walking:'S.walk',leave:'exitWalk()',redraw:'0',camera:'camera',orbit:'ctl'},
+ {id:'sobrado',n:'Sobrado',src:'sobrado.html?v=3',pos:[38.05,.03,7.6],rot:0,lot:[-.01,-.3,12.1,14.3],grass:'#6f9a55',srgb:false,
+  level:'VIEW',full:'"all"',set:'setView',groups:'[...LV,ROOF,FURN,SITE]',env:'[SITE]',walking:'walk',leave:'exitWalk()',redraw:'0',camera:'camera',orbit:'controls'},
+ {id:'jardim',n:'Jardim das Américas',src:'casa-jardim-das-americas.html?v=2',pos:[31.42,.03,4.25],rot:0,lot:[-.17,-.2,6.71,17.7],grass:'#9c998f',srgb:false,
+  level:'VIEW',full:'"all"',set:'setView',groups:'[...LV,ROOF,FURN,SITE]',env:'[SITE]',walking:'walk',leave:'exitWalk()',redraw:'0',camera:'camera',orbit:'controls'}
+];
+const nav=document.querySelector('nav'),main=document.querySelector('main');
+let focus=null,busy=true;
+
+function button(label,id){const b=document.createElement('button');b.textContent=label;b.dataset.id=id;b.disabled=true;b.onclick=()=>select(id);nav.append(b)}
+button('Rua toda','rua');HOUSES.forEach(h=>button(h.n,h.id));
+
+/* casa → rua e rua → casa */
+const toStreet=(h,x,y,z)=>{const c=Math.cos(h.rot),s=Math.sin(h.rot);return[x*c+z*s+h.pos[0],y+h.pos[1],-x*s+z*c+h.pos[2]]};
+const toHouse=(h,x,y,z)=>{const c=Math.cos(h.rot),s=Math.sin(h.rot),dx=x-h.pos[0],dz=z-h.pos[2];return[dx*c-dz*s,y-h.pos[1],dx*s+dz*c]};
+function lotInStreet(h){const[x0,z0,x1,z1]=h.lot,p=[toStreet(h,x0,0,z0),toStreet(h,x1,0,z1)];
+ return[Math.min(p[0][0],p[1][0]),Math.min(p[0][2],p[1][2]),Math.max(p[0][0],p[1][0]),Math.max(p[0][2],p[1][2])]}
+const inRect=(r,x,z)=>x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3];
+
+function ready(h){return new Promise((ok,fail)=>{
+ const f=document.createElement('iframe');f.title=h.n;f.src=h.src;main.append(f);h.frame=f;
+ const t0=Date.now();(function wait(){const w=f.contentWindow;
+  if(w.__s){h.w=w;h.ev=w.__e||(c=>w.eval(c));
+   const r=h.ev('typeof ren!=="undefined"?ren:renderer'),render=r.render.bind(r);h.renderer=r;
+   r.render=(s,c)=>{if(focus===h)render(s,c)};return ok()}
+  if(Date.now()-t0>30000)return fail(new Error(h.n));setTimeout(wait,100)})()})}
+
+/* mantém só os triângulos cujo centro (na casa de origem) passa no teste; descarta chão, rua e céu */
+function cutMesh(T,mesh,keep){
+ const src=mesh.geometry,g=src.index?src.toNonIndexed():src,p=g.attributes.position,out=[];
+ const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+ const groups=Array.isArray(mesh.material)&&g.groups.length?g.groups:[{start:0,count:p.count,materialIndex:0}];
+ const v=[new T.Vector3(),new T.Vector3(),new T.Vector3()],c=new T.Vector3();
+ for(const gr of groups){const idx=[];
+  for(let i=gr.start;i+2<Math.min(p.count,gr.start+gr.count);i+=3){
+   v.forEach((q,k)=>q.fromBufferAttribute(p,i+k).applyMatrix4(mesh.matrixWorld));
+   c.copy(v[0]).add(v[1]).add(v[2]).divideScalar(3);
+   if(keep(c,Math.max(v[0].distanceTo(v[1]),v[1].distanceTo(v[2]),v[2].distanceTo(v[0]))))idx.push(i,i+1,i+2)}
+  if(idx.length)out.push({idx,material:mats[gr.materialIndex]||mats[0]})}
+ return{g,out}}
+function pick(T,g,idx){const n=new T.BufferGeometry();
+ for(const name of['position','normal','uv','color']){const a=g.attributes[name];if(!a)continue;
+  const arr=new Float32Array(idx.length*a.itemSize);idx.forEach((i,j)=>{for(let k=0;k<a.itemSize;k++)arr[j*a.itemSize+k]=a.array[i*a.itemSize+k]});
+  n.setAttribute(name,new T.BufferAttribute(arr,a.itemSize))}
+ return n}
+
+/* as casas usam espaços de cor diferentes: converte o material para o da casa em foco */
+function adapt(T,m,from,to,cache){
+ let n=cache.get(m);if(n)return n;
+ n=m.clone();n.clippingPlanes=null;
+ if(from.srgb!==to.srgb){const f=to.srgb?'convertSRGBToLinear':'convertLinearToSRGB';n.color&&n.color[f]();n.emissive&&n.emissive[f]()}
+ if(n.map){n.map=n.map.clone();n.map.encoding=to.srgb?T.sRGBEncoding:T.LinearEncoding;n.map.needsUpdate=true}
+ cache.set(m,n);return n}
+
+/* cópia da casa inteira, como está agora (com móveis e cores editados) */
+function snapshot(from,to){
+ const T=to.w.THREE,group=new T.Group(),cache=new Map();
+ if(from.ev(from.walking))from.ev(from.leave);
+ const cam=from.ev(from.camera),orbit=from.ev(from.orbit),p=cam.position.clone(),t=orbit.target.clone(),level=from.ev(from.level);
+ from.ev(`${from.set||'setLevel'}(${from.full})`);
+ from.ev('scene').updateMatrixWorld(true);
+ const lot=from.lot,keep=(c,size)=>(size<15||c.y>.3)&&inRect(lot,c.x,c.z);
+ const visit=o=>{
+  if(!o.visible)return;
+  if(o.isInstancedMesh){const n=new T.InstancedMesh(o.geometry,adapt(T,o.material,from,to,cache),o.count);n.instanceMatrix=o.instanceMatrix;n.applyMatrix4(o.matrixWorld);group.add(n)}
+  else if(o.isMesh){const{g,out}=cutMesh(T,o,keep);
+   for(const part of out){const m=new T.Mesh(pick(T,g,part.idx),adapt(T,part.material,from,to,cache));
+    m.applyMatrix4(o.matrixWorld);m.castShadow=m.receiveShadow=true;group.add(m)}}
+  o.children.forEach(visit)};
+ from.ev(from.groups).forEach(visit);
+ from.ev(`${from.set||'setLevel'}(${JSON.stringify(level)})`);
+ cam.position.copy(p);orbit.target.copy(t);orbit.update();
+ const wrap=new T.Group();group.position.set(...from.pos);group.rotation.y=from.rot;wrap.add(group);return wrap}
+
+/* chão, calçada e asfalto em coordenadas da rua; o furo evita cobrir o porão da casa em foco */
+function street(to){
+ const T=to.w.THREE,g=new T.Group();
+ const color=c=>{const k=new T.Color(c);return to.srgb?k.convertSRGBToLinear():k};
+ const rect=(r,y,c,hole)=>{const sh=new T.Shape(),path=(p,q)=>{p.moveTo(q[0],-q[1]);p.lineTo(q[2],-q[1]);p.lineTo(q[2],-q[3]);p.lineTo(q[0],-q[3]);p.closePath();return p};
+  path(sh,r);if(hole)sh.holes.push(path(new T.Path(),hole));
+  const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:color(c)}));m.rotation.x=-Math.PI/2;m.position.y=y;g.add(m)};
+ rect([-60,-40,110,75],-.04,'#7fa552',to.id==='mcallister'?lotInStreet(to):null);
+ rect([-60,35.2,110,75],.008,'#eef3f7',to.id==='mcallister'?lotInStreet(to):null); /* neve no lado da McAllister */
+ for(const h of HOUSES)if(h!==to)rect(lotInStreet(h),.006,h.grass);
+ rect([-60,21.6,110,22.8],.014,'#c9c7c1');
+ rect([-60,23.8,110,33],.018,'#77787a');
+ rect([-60,34,110,35.2],.014,'#c9c7c1');
+ for(let x=-58;x<110;x+=4)rect([x,28.3,x+2,28.5],.024,'#f2e9b0');
+ wallAndPines(T,g,color);
+ return g}
+
+/* muro do condomínio e pinheiros, os mesmos do fps.html */
+const MAP={x0:-20,x1:58,z0:-12,z1:68},GATE=[26,30.8];
+const PINES=[[-15,40,1.1],[-8,49,.9],[-16,58,1.3],[-7,63,1],[-4,42,.8],[5,64,1.2],[15,63,.9],[25,65,1.1],[33,40,1],[38,51,1.3],[45,42,.85],[50,59,1.15],[41,63,.95],[53,38,1.05],[32,58,.8]];
+function wallAndPines(T,g,color){
+ const mesh=(geo,c,x,y,z,parent=g)=>{const m=new T.Mesh(geo,new T.MeshLambertMaterial({color:color(c)}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m)};
+ const H=2.6,W=.4,piece=(x0,z0,x1,z1,h,c)=>mesh(new T.BoxGeometry(x1-x0,h,z1-z0),c,(x0+x1)/2,h/2,(z0+z1)/2);
+ const post=(x,z,h=3)=>{piece(x-.35,z-.35,x+.35,z+.35,h,'#a8998a');mesh(new T.BoxGeometry(.85,.14,.85),'#eee9df',x,h+.07,z)};
+ const run=(x0,z0,x1,z1)=>{piece(x0,z0,x1,z1,H,'#c9bba8');mesh(new T.BoxGeometry(x1-x0+.1,.12,z1-z0+.1),'#eee9df',(x0+x1)/2,H+.06,(z0+z1)/2);
+  const len=Math.max(x1-x0,z1-z0),n=Math.ceil(len/6);
+  for(let i=0;i<=n;i++)post(x1-x0>z1-z0?x0+len*i/n:(x0+x1)/2,x1-x0>z1-z0?(z0+z1)/2:z0+len*i/n)};
+ const{x0,x1,z0,z1}=MAP;
+ run(x0,z0-W,x1,z0);run(x0,z1,x1,z1+W);run(x0-W,z0,x0,z1);run(x1,z0,x1+W,GATE[0]);run(x1,GATE[1],x1+W,z1);
+ for(const z of GATE)post(x1+W/2,z,3.6);
+ for(const[x,z,k]of PINES){const tree=new T.Group();tree.position.set(x,0,z);tree.scale.setScalar(k);g.add(tree);
+  mesh(new T.CylinderGeometry(.16,.22,1,8),'#5b4030',0,.5,0,tree);
+  for(const[r,h,y]of[[1.5,1.7,1.6],[1.15,1.5,2.5],[.8,1.3,3.35]]){mesh(new T.ConeGeometry(r,h,9),'#2f5a41',0,y,0,tree);mesh(new T.ConeGeometry(r*.5,h*.5,9),'#f4f8fb',0,y+h*.27,0,tree)}}
+}
+
+/* tira do entorno da casa em foco o que ocuparia o terreno das vizinhas */
+function clearEnvironment(h){
+ if(h.cleared)return;h.cleared=true;
+ const T=h.w.THREE,scene=h.ev('scene');scene.updateMatrixWorld(true);
+ const others=HOUSES.filter(o=>o!==h).map(lotInStreet);
+ const keep=(c,size)=>{if(size>=15)return true;const s=toStreet(h,c.x,c.y,c.z);return!others.some(r=>inRect(r,s[0],s[2]))};
+ h.ev(h.env).forEach(root=>{const list=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)list.push(o)});
+  for(const o of list){const{g,out}=cutMesh(T,o,keep);
+   if(out.reduce((n,p)=>n+p.idx.length,0)===g.attributes.position.count)continue;
+   for(const part of out){const m=new T.Mesh(pick(T,g,part.idx),part.material);m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.receiveShadow=o.receiveShadow;m.castShadow=o.castShadow;o.parent.add(m)}
+   o.parent.remove(o)}});
+ /* o sobrado traz blocos no lugar dos vizinhos e um piso solto na frente */
+ if(h.id==='cima')for(const o of[...scene.children])if(h.ev('NB').includes(o)||o.isMesh&&o.geometry.parameters&&[10,200].includes(o.geometry.parameters.width))scene.remove(o);
+ if(h.id==='cima')scene.background=new T.Color('#b9d6ee');
+ /* o chão de 80 m do sobrado cobriria a rua */
+ if(h.id==='sobrado')h.ev('SITE.children.filter(o=>o.geometry.parameters&&o.geometry.parameters.width===80).forEach(o=>SITE.remove(o))');
+}
+
+function neighbors(h){
+ const T=h.w.THREE,scene=h.ev('scene');
+ if(h.added){scene.remove(h.added);h.added.traverse(o=>{if(o.isMesh)o.geometry.dispose()})}
+ clearEnvironment(h);
+ const all=new T.Group();all.add(street(h));
+ for(const o of HOUSES)if(o!==h)all.add(snapshot(o,h));
+ /* leva tudo das coordenadas da rua para as da casa em foco */
+ all.rotation.y=-h.rot;all.position.set(...toHouse(h,0,0,0));
+ h.added=all;scene.add(all);h.renderer.shadowMap.needsUpdate=true;h.ev(h.redraw)}
+
+/* o porão da McAllister é visto sem o terreno */
+function watchGround(){
+ if(focus&&focus.id==='mcallister'&&focus.added){const v=focus.ev('G.X.visible');if(focus.added.visible!==v){focus.added.visible=v;focus.ev('dirty(1)')}}
+ requestAnimationFrame(watchGround)}
+
+function frameStreet(h){
+ const cam=h.ev(h.camera),orbit=h.ev(h.orbit),el=h.renderer.domElement,aspect=el.clientWidth/el.clientHeight,d=Math.max(1,1.6/aspect);
+ h.far=true;orbit.maxDistance=200;
+ cam.position.set(...toHouse(h,19-58*d,50*d,28));orbit.target.set(...toHouse(h,19,0,28));
+ cam.far=Math.max(cam.far,500);cam.updateProjectionMatrix();orbit.update();
+ const fog=h.ev('scene').fog;if(fog){fog.near=150;fog.far=400}
+ h.ev(h.redraw)}
+
+function select(id){
+ if(busy)return;
+ const rua=id==='rua',h=rua?HOUSES[0]:HOUSES.find(o=>o.id===id);
+ if(h.ev(h.walking))h.ev(h.leave);
+ const changed=focus!==h;
+ focus=h;
+ HOUSES.forEach(o=>{o.frame.classList.toggle('on',o===h);if(o.id==='mcallister')o.w.__stop=o!==h});
+ if(changed||rua)neighbors(h);
+ if(rua){h.ev(`${h.set||'setLevel'}(${h.full})`);frameStreet(h)}
+ else if(h.far){h.far=false;const cam=h.ev(h.camera),orbit=h.ev(h.orbit);
+  cam.position.set(...h.home.p);orbit.target.set(...h.home.t);orbit.update();h.ev(h.redraw)}
+ nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
+ h.renderer.shadowMap.needsUpdate=true;h.ev(h.redraw);h.frame.focus();
+ /* redesenha depois: os primeiros quadros com os materiais novos podem sair com as cores erradas */
+ for(const ms of[400,1500])setTimeout(()=>{if(focus===h){h.renderer.shadowMap.needsUpdate=true;h.ev(h.redraw)}},ms);
+}
+
+(async()=>{
+ try{
+  for(const h of HOUSES){await ready(h);
+   /* na rua a Unidade 04 fica sem os muros do lote */
+   if(h.id==='sobrado')h.ev('SITE.children.filter(o=>o.material===muroMat).forEach(o=>SITE.remove(o))');
+   /* sem o carro na frente da Unidade 04 (só na cena: o que a casa salva não muda) */
+   if(h.id==='sobrado')h.ev('items.filter(i=>i.id==="suv").forEach(i=>FURN.remove(i.g))');
+   /* calçamento da Unidade 04 cinza: com o material original ele saía branco aqui */
+   if(h.id==='sobrado')h.ev('{const m=new THREE.MeshLambertMaterial({color:0x9a9892});SITE.children.filter(o=>o.material===pathM).forEach(o=>o.material=m)}');
+   /* o carro da casa geminada vai para a frente dela, fora do terreno da Unidade 04 */
+   if(h.id==='jardim')h.ev("items.filter(i=>i.id==='suv').forEach(i=>{i.x=i.g.position.x=1.6;i.z=i.g.position.z=15;i.r=i.g.rotation.y=0})");
+   /* enquadramento inicial de cada casa, usado ao voltar da visão da rua */
+   h.home={p:h.ev(h.camera).position.toArray(),t:h.ev(h.orbit).target.toArray()}}
+  /* o título da própria página chama esta casa de sobrado, o que confundiria com a terceira */
+  const t=HOUSES[0].w.document.querySelector('h1');if(t)t.textContent='Casa amarelinha';
+  /* a casa de cima abre colada na fachada: recua para mostrar um pouco da rua */
+  const s=HOUSES[2];s.ev(s.camera).position.set(-19,13,11);s.ev(s.orbit).target.set(3.1,3,4.6);s.ev(s.orbit).update();
+  s.home={p:[-19,13,11],t:[3.1,3,4.6]};
+  await new Promise(r=>setTimeout(r,900)); /* a McAllister anima a câmera ao abrir */
+  const m=HOUSES[1];m.home={p:m.ev(m.camera).position.toArray(),t:m.ev(m.orbit).target.toArray()};
+ }catch(e){document.getElementById('load').textContent='Não foi possível abrir: '+e.message+'. Recarregue a página.';return}
+ document.getElementById('load').hidden=true;
+ busy=false;nav.querySelectorAll('button').forEach(b=>b.disabled=false);
+ select('rua');watchGround();
+ window.__rua={HOUSES,select};
+})();
+</script>
+</body>
+</html>
